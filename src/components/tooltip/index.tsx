@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, ReactNode } from 'react';
+import { useId, useState, ReactNode } from 'react';
 import { useFloating, autoUpdate, offset, flip, shift } from '@floating-ui/react-dom';
 
 import Portal from '@/components/portal';
@@ -15,9 +15,13 @@ interface TooltipProps {
 
 export default function Tooltip({ children, content, placement = TOOLTIP_PLACEMENTS.BOTTOM }: TooltipProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const tooltipId = useId();
 
-  const handleMouseEnter = () => setIsOpen(true);
-  const handleMouseLeave = () => setIsOpen(false);
+  const handleOpen = () => setIsOpen(true);
+  const handleClose = () => setIsOpen(false);
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') handleClose();
+  };
 
   const { refs, floatingStyles } = useFloating({
     placement,
@@ -36,11 +40,13 @@ export default function Tooltip({ children, content, placement = TOOLTIP_PLACEME
     <>
       <span
         ref={refs.setReference}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        onMouseEnter={handleOpen}
+        onMouseLeave={handleClose}
+        onFocus={handleOpen}
+        onBlur={handleClose}
+        onKeyDown={handleKeyDown}
         className={styles.wrapper}
-        aria-describedby="tooltip"
-        role="tooltip"
+        aria-describedby={tooltipId}
         tabIndex={0}
       >
         {children}
@@ -52,7 +58,7 @@ export default function Tooltip({ children, content, placement = TOOLTIP_PLACEME
           data-placement={placement}
           className={`${styles.tooltip} ${isOpen ? styles.show : ''}`}
           role="tooltip"
-          id="tooltip"
+          id={tooltipId}
           aria-hidden={!isOpen}
         >
           <div>{content}</div>
